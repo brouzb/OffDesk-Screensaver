@@ -1,0 +1,18 @@
+# Rust build outputs
+/target/
+**/*.rs.bk
+*.pdb
+
+# Local release & backup artifacts
+/dist/
+/backups/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Editor & OS files
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

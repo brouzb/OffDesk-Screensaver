@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OffDesk — Away-Time Activity Report</title>
+<style>
+  @font-face {
+    font-family: "Vazirmatn Embedded";
+    src: url("data:font/ttf;base64,/*__OFFDESK_FONT_B64__*/") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #000000;
+    --bg-aura-1: rgba(10, 132, 255, 0.17);
+    --bg-aura-2: rgba(94, 92, 230, 0.11);
+    --surface: rgba(28, 28, 30, 0.78);
+    --surface-solid: #1c1c1e;
+    --surface-2: rgba(255, 255, 255, 0.055);
+    --surface-hover: rgba(255, 255, 255, 0.085);
+    --seg-track: rgba(118, 118, 128, 0.24);
+    --seg-thumb: rgba(99, 99, 102, 0.62);
+    --seg-thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.36);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-top: rgba(255, 255, 255, 0.18);
+    --text: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --text-tertiary: #6e6e73;
+    --accent: #0a84ff;
+    --accent-soft: rgba(10, 132, 255, 0.16);
+    --accent-border: rgba(10, 132, 255, 0.45);
+    --green: #30d158;
+    --amber: #ff9f0a;
+    --bar-bg: rgba(255, 255, 255, 0.065);
+    --bar-grid: rgba(255, 255, 255, 0.09);
+    --seg-grad: linear-gradient(90deg, #0a84ff 0%, #5ac8fa 100%);
+    --seg-idle: rgba(255, 159, 10, 0.78);
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  [data-theme="light"] {
+    --bg: #f5f5f7;
+    --bg-aura-1: rgba(0, 122, 255, 0.08);
+    --bg-aura-2: rgba(88, 86, 214, 0.06);
+    --surface: rgba(255, 255, 255, 0.86);
+    --surface-solid: #ffffff;
+    --surface-2: rgba(0, 0, 0, 0.032);
+    --surface-hover: rgba(0, 0, 0, 0.048);
+    --seg-track: rgba(118, 118, 128, 0.14);
+    --seg-thumb: #ffffff;
+    --seg-thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.10), 0 0 1px rgba(0, 0, 0, 0.08);
+    --border: rgba(0, 0, 0, 0.08);
+    --border-top: rgba(255, 255, 255, 0.9);
+    --text: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --text-tertiary: #86868b;
+    --accent: #007aff;
+    --accent-soft: rgba(0, 122, 255, 0.11);
+    --accent-border: rgba(0, 122, 255, 0.35);
+    --green: #28cd41;
+    --amber: #ff9500;
+    --bar-bg: rgba(0, 0, 0, 0.055);
+    --bar-grid: rgba(0, 0, 0, 0.08);
+    --seg-grad: linear-gradient(90deg, #007aff 0%, #32ade6 100%);
+    --seg-idle: rgba(255, 149, 0, 0.80);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  }
+
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Vazirmatn Embedded", sans-serif;
+    background:
+      radial-gradient(900px 420px at 50% -80px, var(--bg-aura-1), transparent 70%),
+      radial-gradient(640px 360px at 85% 0%, var(--bg-aura-2), transparent 70%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  html[dir="rtl"] body {
+    font-family: "Vazirmatn", "Vazirmatn Embedded", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+    line-height: 1.65;
+  }
+
+  .container { max-width: 1140px; margin: 0 auto; }
+
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 0 4px;
+  }
+  .brand-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+  }
+  .title {
+    margin: 0;
+    font-size: 1.78rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.22;
+  }
+  .subtitle {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    margin-top: 6px;
+  }
+
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .pill-btn {
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.16s, border-color 0.16s, transform 0.12s;
+    user-select: none;
+  }
+  .pill-btn:hover { background: var(--surface-hover); border-color: var(--border-top); }
+  .pill-btn:active { transform: scale(0.98); }
+
+  .glass {
+    background: var(--surface);
+    backdrop-filter: blur(28px) saturate(170%);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    border: 1px solid var(--border);
+    border-top-color: var(--border-top);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .controls {
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .control-label {
+    font-size: 0.81rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    min-width: 112px;
+  }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+  .chip {
+    font-family: inherit;
+    font-size: 0.81rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.16s ease;
+    user-select: none;
+  }
+  .chip:hover { background: var(--surface-hover); }
+  .chip.active {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(10, 132, 255, 0.35);
+  }
+
+  .custom-days {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding-block: 3px;
+    padding-inline: 12px 6px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+  .custom-days input {
+    width: 48px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.84rem;
+    text-align: center;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .custom-days button {
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.77rem;
+    border-radius: 999px;
+    padding: 4px 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .custom-days button:hover { background: var(--accent); color: #fff; }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--seg-track);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .segmented button {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .segmented button:hover { color: var(--text); }
+  .segmented button.active {
+    background: var(--seg-thumb);
+    color: var(--text);
+    box-shadow: var(--seg-thumb-shadow);
+  }
+
+  .hairline { height: 1px; background: var(--border); }
+
+  .selection-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+    border-radius: 16px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .selection-bar.show { display: flex; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 880px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .kpi-label {
+    font-size: 0.79rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+  .kpi-val {
+    font-size: 1.48rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+  .kpi-val.accent { color: var(--accent); }
+  .kpi-sub {
+    font-size: 0.77rem;
+    color: var(--text-tertiary);
+  }
+
+  .days-card { overflow: hidden; }
+
+  .axis-header {
+    display: grid;
+    grid-template-columns: 36px 215px 1fr 225px 28px;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 20px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.77rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .axis-scale {
+    display: flex;
+    justify-content: space-between;
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-tertiary);
+    padding: 0 2px;
+  }
+
+  .day-row-wrap { border-bottom: 1px solid var(--border); }
+  .day-row-wrap:last-child { border-bottom: none; }
+
+  .day-row {
+    display: grid;
+    grid-template-columns: 36px 215px 1fr 225px 28px;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 20px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .day-row:hover { background: var(--surface-hover); }
+  .day-row.selected { background: var(--accent-soft); }
+
+  .check-cell { display: flex; align-items: center; justify-content: center; }
+  .day-check {
+    width: 17px; height: 17px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .date-cell { display: flex; flex-direction: column; gap: 2px; }
+  .date-primary { font-weight: 700; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
+  .date-secondary {
+    font-size: 0.77rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  html[dir="rtl"] .date-secondary { direction: ltr; text-align: right; }
+
+  .bar-track {
+    position: relative;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--bar-bg);
+    overflow: hidden;
+    direction: ltr;
+  }
+  .bar-grid-line {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--bar-grid);
+    pointer-events: none;
+  }
+  .bar-seg {
+    position: absolute;
+    top: 4px; bottom: 4px;
+    border-radius: 6px;
+    background: var(--seg-grad);
+    min-width: 4px;
+    box-shadow: 0 1px 6px rgba(10, 132, 255, 0.28);
+    transition: filter 0.14s, transform 0.14s;
+  }
+  .bar-seg:hover { filter: brightness(1.16); transform: scaleY(1.12); z-index: 3; }
+  .bar-seg-idle {
+    position: absolute;
+    top: 7px; bottom: 7px;
+    border-radius: 4px;
+    background: var(--seg-idle);
+    min-width: 2px;
+    pointer-events: none;
+  }
+
+  .summary-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .summary-dur { font-weight: 800; font-size: 0.94rem; font-variant-numeric: tabular-nums; }
+  .summary-span { font-size: 0.77rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+  .chev {
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: 0.9rem;
+    transition: transform 0.2s ease, color 0.15s;
+    user-select: none;
+  }
+  .day-row-wrap.open .chev { transform: rotate(180deg); color: var(--accent); }
+
+  .details-panel {
+    display: none;
+    padding: 4px 22px 18px;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+  }
+  .day-row-wrap.open .details-panel { display: block; }
+
+  .session-list {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 10px;
+  }
+  .session-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 13px;
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+  }
+  .session-time { font-variant-numeric: tabular-nums; font-weight: 700; direction: ltr; }
+  .session-dur { color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .session-note { font-size: 0.73rem; color: var(--text-secondary); margin-top: 2px; }
+
+  .empty-state {
+    padding: 56px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-top: 14px;
+    padding: 0 6px;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    margin-inline-end: 6px;
+    vertical-align: -1px;
+  }
+
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    padding: 8px 13px;
+    border-radius: 12px;
+    background: rgba(24, 24, 27, 0.94);
+    backdrop-filter: blur(14px);
+    color: #f5f5f7;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+    font-size: 0.79rem;
+    display: none;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 920px) {
+    .axis-header { display: none; }
+    .day-row {
+      grid-template-columns: 28px 1fr auto 22px;
+      grid-template-areas:
+        "chk date sum chev"
+        "bar bar bar bar";
+    }
+    .check-cell { grid-area: chk; }
+    .date-cell { grid-area: date; }
+    .summary-cell { grid-area: sum; align-items: flex-end; }
+    .chev { grid-area: chev; }
+    .bar-track { grid-area: bar; }
+  }
+
+  @media print {
+    body { background: #fff !important; color: #000 !important; padding: 8px; }
+    .header-actions, .controls, .selection-bar, .check-cell, .chev { display: none !important; }
+    .glass { box-shadow: none !important; border: 1px solid #d2d2d7 !important; background: #fff !important; }
+    .day-row, .axis-header { grid-template-columns: 210px 1fr 210px !important; }
+    .axis-header > :first-child, .axis-header > :last-child { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="brand-kicker">
+        <span class="status-dot"></span>
+        <span>OFFDESK ACTIVITY INSIGHTS</span>
+      </div>
+      <h1 class="title" id="pageTitle">Away-Time Activity Report</h1>
+      <div class="subtitle" id="metaLine">Loading activity data...</div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn" id="btnLang" type="button" title="Switch language &amp; calendar">فارسی</button>
+      <button class="pill-btn" id="btnTheme" type="button">Light Mode</button>
+      <button class="pill-btn" id="btnExpandAll" type="button">Expand All</button>
+      <button class="pill-btn" id="btnPrint" type="button">Print / PDF</button>
+    </div>
+  </div>
+
+  <div class="glass controls">
+    <div class="control-row">
+      <span class="control-label" id="lblQuick">Quick Range</span>
+      <div class="chip-group" id="quickChips">
+        <button class="chip active" data-range="7" id="chip7">Last 7 Days</button>
+        <button class="chip" data-range="14" id="chip14">Last 14 Days</button>
+        <button class="chip" data-range="30" id="chip30">Last 30 Days</button>
+        <button class="chip" data-range="1" id="chip1">Today</button>
+        <button class="chip" data-range="all" id="chipAll">All Time</button>
+        <span class="custom-days">
+          <span id="lblCustomDays">Last days:</span>
+          <input id="customDaysInput" type="number" min="1" max="365" value="5" />
+          <button id="btnApplyCustom" type="button">Apply</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="hairline"></div>
+
+    <div class="control-row">
+      <span class="control-label" id="lblMonthly">Monthly Filter</span>
+      <div class="segmented" id="calSwitch" style="display:none;">
+        <button type="button" data-cal="jalali" class="active">ماه شمسی</button>
+        <button type="button" data-cal="gregorian">ماه میلادی</button>
+      </div>
+      <div class="chip-group" id="monthChips"></div>
+    </div>
+
+    <div class="hairline"></div>
+
+    <div class="control-row">
+      <span class="control-label" id="lblBasis">Tracking Basis</span>
+      <div class="segmented" id="basisSwitch">
+        <button type="button" data-basis="idle" id="btnBasisIdle" class="active">From last activity (incl. idle wait)</button>
+        <button type="button" data-basis="screensaver" id="btnBasisScr">Screensaver active only</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="selection-bar" id="selectionBar">
+    <span id="selectionText"></span>
+    <div class="chip-group">
+      <button class="pill-btn" id="btnSelectAllVisible" type="button">Select All</button>
+      <button class="pill-btn" id="btnClearSelection" type="button">Clear Selection</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="glass kpi">
+      <span class="kpi-label" id="kpiTotalLabel">Total Away Time</span>
+      <span class="kpi-val accent" id="kpiTotal">—</span>
+      <span class="kpi-sub" id="kpiRangeSub">—</span>
+    </div>
+    <div class="glass kpi">
+      <span class="kpi-label" id="kpiAvgLabel">Daily Average</span>
+      <span class="kpi-val" id="kpiAvg">—</span>
+      <span class="kpi-sub" id="kpiAvgSub">—</span>
+    </div>
+    <div class="glass kpi">
+      <span class="kpi-label" id="kpiMaxLabel">Longest Day</span>
+      <span class="kpi-val" id="kpiMax">—</span>
+      <span class="kpi-sub" id="kpiMaxSub">—</span>
+    </div>
+    <div class="glass kpi">
+      <span class="kpi-label" id="kpiCountLabel">Days &amp; Sessions</span>
+      <span class="kpi-val" id="kpiCount">—</span>
+      <span class="kpi-sub" id="kpiCountSub">—</span>
+    </div>
+  </div>
+
+  <div class="glass days-card">
+    <div class="axis-header">
+      <div class="check-cell" id="masterWrap" title="Select all">
+        <input type="checkbox" class="day-check" id="chkMaster" />
+      </div>
+      <div id="hdrDate">Date</div>
+      <div class="axis-scale" id="axisScale">
+        <span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span>
+      </div>
+      <div id="hdrSummary">Total &amp; Time Window</div>
+      <div></div>
+    </div>
+    <div id="daysContainer"></div>
+  </div>
+
+  <div class="legend">
+    <span><span class="legend-dot" style="background: #0a84ff;"></span><span id="legScr">Screensaver active</span></span>
+    <span><span class="legend-dot" style="background: var(--amber);"></span><span id="legIdle">Pre-screensaver idle wait</span></span>
+    <span id="legHint">Click any row to view sessions, or use checkboxes to sum specific days.</span>
+  </div>
+</div>
+
+<div id="tooltip"></div>
+
+<script>
+const REPORT_META = /*__OFFDESK_META__*/{"user":"Demo","host":"DESKTOP","generated":"—","persian":false,"sample":false}/*__END_OFFDESK_META__*/;
+const RAW_SESSIONS = /*__OFFDESK_SESSIONS__*/[]/*__END_OFFDESK_SESSIONS__*/;
+
+const JDN_1970 = 2440588;
+const FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+const FA_WEEKDAYS = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه'];
+const EN_WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const FA_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const EN_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const JALALI_BREAKS = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+
+function toFa(v) { return String(v).replace(/\d/g, d => FA_DIGITS[Number(d)]); }
+function pad2(n) { return String(n).padStart(2, '0'); }
+function remEuclid(a, b) { return ((a % b) + b) % b; }
+
+function resolveInitialLang() {
+  const metaLang = REPORT_META.persian ? 'fa' : 'en';
+  try {
+    const prevMeta = localStorage.getItem('offdesk_report_meta_lang');
+    const saved = localStorage.getItem('offdesk_report_lang');
+    if (prevMeta !== metaLang) {
+      localStorage.setItem('offdesk_report_meta_lang', metaLang);
+      localStorage.setItem('offdesk_report_lang', metaLang);
+      return metaLang;
+    }
+    if (saved === 'fa' || saved === 'en') return saved;
+  } catch (_) {}
+  return metaLang;
+}
+
+const initialLang = resolveInitialLang();
+const state = {
+  lang: initialLang,
+  calendar: initialLang === 'fa' ? 'jalali' : 'gregorian',
+  basis: 'idle',
+  filterType: 'quick',
+  quickRange: '7',
+  customDays: 5,
+  selectedMonth: null,
+  selectedDays: new Set(),
+  expandedDays: new Set(),
+  allExpanded: false,
+};
+
+function isFa() { return state.lang === 'fa'; }
+function numStr(v) { return isFa() ? toFa(v) : String(v); }
+
+function updateMetaLine() {
+  const fa = isFa();
+  const metaParts = [];
+  if (REPORT_META.user) metaParts.push(fa ? `کاربر: ${REPORT_META.user}` : `User: ${REPORT_META.user}`);
+  if (REPORT_META.host) metaParts.push(fa ? `سیستم: ${REPORT_META.host}` : `PC: ${REPORT_META.host}`);
+  if (REPORT_META.generated) metaParts.push(fa ? `آخرین به‌روزرسانی: ${REPORT_META.generated}` : `Updated: ${REPORT_META.generated}`);
+  if (REPORT_META.sample) metaParts.push(fa ? 'نسخه پیش‌نمایش با داده ساختگی' : 'Preview with sample data');
+  document.getElementById('metaLine').textContent = metaParts.join('  •  ');
+}
+
+function updateThemeButtonLabel() {
+  const theme = document.documentElement.dataset.theme || 'dark';
+  const fa = isFa();
+  document.getElementById('btnTheme').textContent = theme === 'dark'
+    ? (fa ? 'حالت روشن' : 'Light Mode')
+    : (fa ? 'حالت تاریک' : 'Dark Mode');
+}
+
+function applyLocaleChrome() {
+  const fa = isFa();
+  document.documentElement.lang = fa ? 'fa' : 'en-US';
+  document.documentElement.dir = fa ? 'rtl' : 'ltr';
+  document.title = fa ? 'گزارش زمان دوری از سیستم — OffDesk' : 'OffDesk — Away-Time Activity Report';
+
+  const langBtn = document.getElementById('btnLang');
+  langBtn.textContent = fa ? 'English' : 'فارسی';
+  langBtn.title = fa ? 'Switch to English' : 'تغییر زبان به فارسی و تقویم شمسی';
+
+  document.getElementById('calSwitch').style.display = fa ? 'inline-flex' : 'none';
+  document.getElementById('pageTitle').textContent = fa ? 'گزارش زمان دوری از سیستم' : 'Away-Time Activity Report';
+  document.getElementById('btnExpandAll').textContent = state.allExpanded
+    ? (fa ? 'بستن همه جزئیات' : 'Collapse All')
+    : (fa ? 'باز کردن همه جزئیات' : 'Expand All');
+  document.getElementById('btnPrint').textContent = fa ? 'چاپ / PDF' : 'Print / PDF';
+  document.getElementById('lblQuick').textContent = fa ? 'بازه سریع' : 'Quick Range';
+  document.getElementById('chip7').textContent = fa ? '۷ روز اخیر (هفته)' : 'Last 7 Days';
+  document.getElementById('chip14').textContent = fa ? '۱۴ روز اخیر' : 'Last 14 Days';
+  document.getElementById('chip30').textContent = fa ? '۳۰ روز اخیر' : 'Last 30 Days';
+  document.getElementById('chip1').textContent = fa ? 'امروز' : 'Today';
+  document.getElementById('chipAll').textContent = fa ? 'همه روزها' : 'All Time';
+  document.getElementById('lblCustomDays').textContent = fa ? 'تعداد روز اخیر:' : 'Last days:';
+  document.getElementById('btnApplyCustom').textContent = fa ? 'اعمال' : 'Apply';
+  document.getElementById('lblMonthly').textContent = fa ? 'فیلتر ماهانه' : 'Monthly Filter';
+  document.getElementById('lblBasis').textContent = fa ? 'مبنای محاسبه' : 'Tracking Basis';
+  document.getElementById('btnBasisIdle').textContent = fa ? 'از آخرین فعالیت (شامل زمان انتظار)' : 'From last activity (incl. idle wait)';
+  document.getElementById('btnBasisScr').textContent = fa ? 'فقط از شروع اسکرین‌سیور' : 'Screensaver active only';
+  document.getElementById('btnSelectAllVisible').textContent = fa ? 'انتخاب همه لیست' : 'Select All';
+  document.getElementById('btnClearSelection').textContent = fa ? 'لغو انتخاب' : 'Clear Selection';
+  document.getElementById('kpiAvgLabel').textContent = fa ? 'میانگین روزانه' : 'Daily Average';
+  document.getElementById('kpiMaxLabel').textContent = fa ? 'طولانی‌ترین روز' : 'Longest Day';
+  document.getElementById('kpiCountLabel').textContent = fa ? 'تعداد روزها و نوبت‌ها' : 'Days & Sessions';
+  document.getElementById('masterWrap').title = fa ? 'انتخاب همه' : 'Select all';
+  document.getElementById('hdrDate').textContent = fa ? 'روز هفته و تاریخ (شمسی / میلادی)' : 'Date';
+  document.getElementById('axisScale').innerHTML = fa
+    ? '<span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>'
+    : '<span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span>';
+  document.getElementById('hdrSummary').textContent = fa ? 'مجموع و بازه زمانی' : 'Total & Time Window';
+  document.getElementById('legScr').textContent = fa ? 'زمان روشن بودن اسکرین‌سیور' : 'Screensaver active';
+  document.getElementById('legIdle').textContent = fa ? 'زمان انتظار پیش از شروع اسکرین‌سیور' : 'Pre-screensaver idle wait';
+  document.getElementById('legHint').textContent = fa
+    ? 'برای مشاهده جزئیات روی هر ردیف کلیک کنید و برای محاسبه مجموع روزهای دلخواه چک‌باکس کنار آن‌ها را بزنید.'
+    : 'Click any row to view sessions, or use checkboxes to sum specific days.';
+
+  updateThemeButtonLabel();
+  updateMetaLine();
+}
+
+function gregorianToJdn(gy, gm, gd) {
+  const a = Math.trunc((gm - 14) / 12);
+  return Math.trunc((1461 * (gy + 4800 + a)) / 4)
+    + Math.trunc((367 * (gm - 2 - 12 * a)) / 12)
+    - Math.trunc((3 * Math.trunc((gy + 4900 + a) / 100)) / 4)
+    + gd - 32075;
+}
+
+function jdnToGregorian(jdn) {
+  let j = 4 * jdn + 139361631;
+  j += Math.trunc((Math.trunc((4 * jdn + 183187720) / 146097) * 3) / 4) * 4 - 3908;
+  const i = Math.trunc((j % 1461) / 4) * 5 + 308;
+  const gd = Math.trunc((i % 153) / 5) + 1;
+  const gm = (Math.trunc(i / 153) % 12) + 1;
+  const gy = Math.trunc(j / 1461) - 100100 + Math.trunc((8 - gm) / 6);
+  return { y: gy, m: gm, d: gd };
+}
+
+function jalaliYearInfo(jy) {
+  const gy = jy + 621;
+  let leapJ = -14;
+  let jp = JALALI_BREAKS[0];
+  let jump = 0;
+  for (let idx = 1; idx < JALALI_BREAKS.length; idx++) {
+    const jm = JALALI_BREAKS[idx];
+    jump = jm - jp;
+    if (jy < jm) break;
+    leapJ += Math.trunc(jump / 33) * 8 + Math.trunc((jump % 33) / 4);
+    jp = jm;
+  }
+  let n = jy - jp;
+  leapJ += Math.trunc(n / 33) * 8 + Math.trunc(((n % 33) + 3) / 4);
+  if ((jump % 33) === 4 && (jump - n) === 4) leapJ += 1;
+  const leapG = Math.trunc(gy / 4) - Math.trunc(((Math.trunc(gy / 100) + 1) * 3) / 4) - 150;
+  const march = 20 + leapJ - leapG;
+  if ((jump - n) < 6) n = n - jump + Math.trunc((jump + 4) / 33) * 33;
+  let leap = remEuclid(remEuclid(n + 1, 33) - 1, 4);
+  if (leap === -1 || remEuclid(n + 1, 33) === 0) leap = 4;
+  return { leap, gy, march };
+}
+
+function jdnToJalali(jdn) {
+  const { y: gy } = jdnToGregorian(jdn);
+  let jy = gy - 621;
+  const info = jalaliYearInfo(jy);
+  const jdn1f = gregorianToJdn(gy, 3, info.march);
+  let k = jdn - jdn1f;
+  if (k >= 0) {
+    if (k <= 185) return { y: jy, m: 1 + Math.trunc(k / 31), d: (k % 31) + 1 };
+    k -= 186;
+  } else {
+    jy -= 1;
+    k += 179;
+    if (info.leap === 1) k += 1;
+  }
+  return { y: jy, m: 7 + Math.trunc(k / 30), d: (k % 30) + 1 };
+}
+
+function dayInfo(dayIndex) {
+  const jdn = dayIndex + JDN_1970;
+  const g = jdnToGregorian(jdn);
+  const j = jdnToJalali(jdn);
+  const wd = remEuclid(jdn + 1, 7);
+  return {
+    dayIndex, wd, g, j,
+    gMonthKey: `${g.y}-${pad2(g.m)}`,
+    jMonthKey: `${j.y}-${pad2(j.m)}`,
+    jLabel: `${FA_WEEKDAYS[wd]}، ${toFa(j.d)} ${FA_MONTHS[j.m - 1]} ${toFa(j.y)}`,
+    gLabel: `${EN_WEEKDAYS[wd]}, ${EN_MONTHS[g.m - 1]} ${g.d}, ${g.y}`,
+    jMonthLabel: `${FA_MONTHS[j.m - 1]} ${toFa(j.y)}`,
+    gMonthLabel: `${EN_MONTHS[g.m - 1]} ${g.y}`,
+  };
+}
+
+function formatDuration(totalSecs) {
+  const s = Math.max(0, Math.round(totalSecs));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const remS = s % 60;
+  if (isFa()) {
+    if (h > 0 && m > 0) return `${toFa(h)} ساعت و ${toFa(m)} دقیقه`;
+    if (h > 0) return `${toFa(h)} ساعت`;
+    if (m > 0) return `${toFa(m)} دقیقه`;
+    return `${toFa(remS)} ثانیه`;
+  }
+  if (h > 0 && m > 0) return `${h} hr ${m} min`;
+  if (h > 0) return `${h} hr`;
+  if (m > 0) return `${m} min`;
+  return `${remS} sec`;
+}
+
+function formatClock(secOfDay) {
+  const clamped = Math.max(0, Math.min(86400, Math.round(secOfDay)));
+  const h24 = Math.floor(clamped / 3600);
+  const m = Math.floor((clamped % 3600) / 60);
+  if (isFa()) {
+    return `${pad2(h24)}:${pad2(m)}`;
+  }
+  if (clamped >= 86400) return '12:00 AM';
+  const ampm = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${pad2(m)} ${ampm}`;
+}
+
+function buildDailyData(includeIdle) {
+  const byDay = new Map();
+  for (const raw of RAW_SESSIONS) {
+    const scrStart = Number(raw.s);
+    const scrEnd = Math.max(Number(raw.e), scrStart);
+    const idleOff = Math.max(0, Number(raw.o || 0));
+    const effStart = includeIdle ? (scrStart - idleOff) : scrStart;
+    if (scrEnd <= effStart) continue;
+
+    let cursor = effStart;
+    while (cursor < scrEnd) {
+      const dayIdx = Math.floor(cursor / 86400);
+      const dayEndEpoch = (dayIdx + 1) * 86400;
+      const segEnd = Math.min(scrEnd, dayEndEpoch);
+      const dayStartEpoch = dayIdx * 86400;
+
+      const sSec = cursor - dayStartEpoch;
+      const eSec = segEnd - dayStartEpoch;
+      const idlePartEnd = Math.max(sSec, Math.min(eSec, scrStart - dayStartEpoch));
+
+      if (!byDay.has(dayIdx)) byDay.set(dayIdx, { info: dayInfo(dayIdx), segments: [] });
+      byDay.get(dayIdx).segments.push({
+        startSec: sSec,
+        endSec: eSec,
+        idleEndSec: includeIdle ? idlePartEnd : sSec,
+        idleSecs: includeIdle ? Math.max(0, idlePartEnd - sSec) : 0,
+      });
+      cursor = segEnd;
+    }
+  }
+
+  const days = [];
+  for (const [, entry] of byDay) {
+    entry.segments.sort((a, b) => a.startSec - b.startSec);
+    const merged = [];
+    for (const seg of entry.segments) {
+      if (merged.length === 0 || seg.startSec > merged[merged.length - 1].endSec) {
+        merged.push({ startSec: seg.startSec, endSec: seg.endSec });
+      } else {
+        merged[merged.length - 1].endSec = Math.max(merged[merged.length - 1].endSec, seg.endSec);
+      }
+    }
+    const totalSecs = merged.reduce((acc, m) => acc + (m.endSec - m.startSec), 0);
+    days.push({
+      ...entry.info,
+      segments: entry.segments,
+      totalSecs,
+      firstStart: entry.segments[0].startSec,
+      lastEnd: entry.segments[entry.segments.length - 1].endSec,
+    });
+  }
+  days.sort((a, b) => b.dayIndex - a.dayIndex);
+  return days;
+}
+
+let allDays = [];
+let visibleDays = [];
+
+function getReferenceDayIndex() {
+  const now = new Date();
+  const todayIdx = gregorianToJdn(now.getFullYear(), now.getMonth() + 1, now.getDate()) - JDN_1970;
+  return allDays.length === 0 ? todayIdx : Math.max(todayIdx, allDays[0].dayIndex);
+}
+
+function renderMonthChips() {
+  const container = document.getElementById('monthChips');
+  const map = new Map();
+  for (const d of allDays) {
+    const key = state.calendar === 'jalali' ? d.jMonthKey : d.gMonthKey;
+    const label = state.calendar === 'jalali' ? d.jMonthLabel : d.gMonthLabel;
+    if (!map.has(key)) map.set(key, { key, label, count: 0 });
+    map.get(key).count += 1;
+  }
+  const months = Array.from(map.values()).sort((a, b) => b.key.localeCompare(a.key));
+  container.innerHTML = '';
+  if (months.length === 0) {
+    const emptyText = isFa() ? 'ماهی ثبت نشده' : 'No months recorded yet';
+    container.innerHTML = `<span style="font-size:0.8rem;color:var(--text-tertiary)">${emptyText}</span>`;
+    return;
+  }
+  for (const m of months) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip' + (state.filterType === 'month' && state.selectedMonth === m.key ? ' active' : '');
+    btn.textContent = `${m.label} (${numStr(m.count)})`;
+    btn.addEventListener('click', () => {
+      state.filterType = 'month';
+      state.selectedMonth = m.key;
+      state.selectedDays.clear();
+      render();
+    });
+    container.appendChild(btn);
+  }
+}
+
+function syncControlButtons() {
+  document.querySelectorAll('#quickChips .chip').forEach(btn => {
+    btn.classList.toggle('active', state.filterType === 'quick' && state.quickRange === btn.dataset.range);
+  });
+  document.querySelectorAll('#calSwitch button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cal === state.calendar);
+  });
+  document.querySelectorAll('#basisSwitch button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.basis === state.basis);
+  });
+  renderMonthChips();
+}
+
+function filterDays() {
+  if (state.filterType === 'month' && state.selectedMonth) {
+    return allDays.filter(d =>
+      (state.calendar === 'jalali' ? d.jMonthKey : d.gMonthKey) === state.selectedMonth
+    );
+  }
+  if (state.quickRange === 'all') return allDays;
+  const n = state.quickRange === 'custom'
+    ? Math.max(1, Number(state.customDays) || 1)
+    : Number(state.quickRange);
+  const refDay = allDays.length > 0 ? allDays[0].dayIndex : getReferenceDayIndex();
+  return allDays.filter(d => d.dayIndex >= refDay - (n - 1));
+}
+
+function getActiveRangeTitle() {
+  const fa = isFa();
+  if (state.selectedDays.size > 0) {
+    return fa
+      ? `${toFa(state.selectedDays.size)} روز انتخاب‌شده با ماوس`
+      : `${state.selectedDays.size} selected ${state.selectedDays.size === 1 ? 'day' : 'days'}`;
+  }
+  if (state.filterType === 'month' && state.selectedMonth && visibleDays.length > 0) {
+    return state.calendar === 'jalali' ? visibleDays[0].jMonthLabel : visibleDays[0].gMonthLabel;
+  }
+  if (state.quickRange === 'all') return fa ? 'کل تاریخچه ثبت‌شده' : 'All recorded history';
+  if (state.quickRange === '1') return fa ? 'آخرین روز ثبت‌شده' : 'Most recent day';
+  if (state.quickRange === 'custom') {
+    return fa ? `${toFa(state.customDays)} روز اخیر` : `Last ${state.customDays} days`;
+  }
+  return fa ? `${toFa(state.quickRange)} روز اخیر` : `Last ${state.quickRange} days`;
+}
+
+function renderKPIs(targetDays) {
+  const fa = isFa();
+  const totalEl = document.getElementById('kpiTotal');
+  const rangeSubEl = document.getElementById('kpiRangeSub');
+  const avgEl = document.getElementById('kpiAvg');
+  const avgSubEl = document.getElementById('kpiAvgSub');
+  const maxEl = document.getElementById('kpiMax');
+  const maxSubEl = document.getElementById('kpiMaxSub');
+  const countEl = document.getElementById('kpiCount');
+  const countSubEl = document.getElementById('kpiCountSub');
+
+  document.getElementById('kpiTotalLabel').textContent = state.selectedDays.size > 0
+    ? (fa ? 'مجموع دوری (روزهای انتخاب‌شده)' : 'Total Away Time (Selected)')
+    : (fa ? 'مجموع زمان دوری' : 'Total Away Time');
+
+  if (targetDays.length === 0) {
+    totalEl.textContent = fa ? '۰ دقیقه' : '0 min';
+    rangeSubEl.textContent = getActiveRangeTitle();
+    avgEl.textContent = '—';
+    avgSubEl.textContent = fa ? 'داده‌ای در این بازه نیست' : 'No activity in this range';
+    maxEl.textContent = '—';
+    maxSubEl.textContent = '—';
+    countEl.textContent = fa ? '۰ روز' : '0 days';
+    countSubEl.textContent = fa ? '۰ نوبت' : '0 sessions';
+    return;
+  }
+
+  const totalSecs = targetDays.reduce((a, d) => a + d.totalSecs, 0);
+  let longest = targetDays[0];
+  let sessionsCount = 0;
+  for (const d of targetDays) {
+    sessionsCount += d.segments.length;
+    if (d.totalSecs > longest.totalSecs) longest = d;
+  }
+
+  totalEl.textContent = formatDuration(totalSecs);
+  rangeSubEl.textContent = getActiveRangeTitle();
+  avgEl.textContent = formatDuration(totalSecs / targetDays.length);
+  avgSubEl.textContent = fa
+    ? `بر اساس ${toFa(targetDays.length)} روز`
+    : `Across ${targetDays.length} ${targetDays.length === 1 ? 'day' : 'days'}`;
+  maxEl.textContent = formatDuration(longest.totalSecs);
+  maxSubEl.textContent = state.calendar === 'jalali' ? longest.jLabel : longest.gLabel;
+  countEl.textContent = fa
+    ? `${toFa(targetDays.length)} روز`
+    : `${targetDays.length} ${targetDays.length === 1 ? 'day' : 'days'}`;
+  countSubEl.textContent = fa
+    ? `${toFa(sessionsCount)} نوبت ثبت‌شده`
+    : `${sessionsCount} ${sessionsCount === 1 ? 'session' : 'sessions'} recorded`;
+}
+
+const tooltipEl = document.getElementById('tooltip');
+function showTooltip(e, html) {
+  tooltipEl.innerHTML = html;
+  tooltipEl.style.display = 'block';
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const pad = 14;
+  let x = e.clientX + pad;
+  let y = e.clientY - 40;
+  const rect = tooltipEl.getBoundingClientRect();
+  if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+  if (y < 10) y = e.clientY + pad;
+  tooltipEl.style.left = x + 'px';
+  tooltipEl.style.top = y + 'px';
+}
+function hideTooltip() { tooltipEl.style.display = 'none'; }
+
+function render() {
+  const fa = isFa();
+  allDays = buildDailyData(state.basis === 'idle');
+  syncControlButtons();
+  visibleDays = filterDays();
+
+  const visibleSet = new Set(visibleDays.map(d => d.dayIndex));
+  for (const idx of Array.from(state.selectedDays)) {
+    if (!visibleSet.has(idx)) state.selectedDays.delete(idx);
+  }
+
+  const kpiDays = state.selectedDays.size > 0
+    ? visibleDays.filter(d => state.selectedDays.has(d.dayIndex))
+    : visibleDays;
+  renderKPIs(kpiDays);
+
+  const selBar = document.getElementById('selectionBar');
+  if (state.selectedDays.size > 0) {
+    selBar.classList.add('show');
+    document.getElementById('selectionText').textContent = fa
+      ? `${toFa(state.selectedDays.size)} روز با ماوس انتخاب شده — آمار بالای صفحه فقط برای همین روزها محاسبه می‌شود.`
+      : `${state.selectedDays.size} ${state.selectedDays.size === 1 ? 'day' : 'days'} selected — summary cards above reflect only your selection.`;
+  } else {
+    selBar.classList.remove('show');
+  }
+
+  const master = document.getElementById('chkMaster');
+  master.checked = visibleDays.length > 0 && state.selectedDays.size === visibleDays.length;
+  master.indeterminate = state.selectedDays.size > 0 && state.selectedDays.size < visibleDays.length;
+
+  const container = document.getElementById('daysContainer');
+  container.innerHTML = '';
+
+  if (visibleDays.length === 0) {
+    const emptyMsg = fa
+      ? 'هیچ رکوردی در این بازه زمانی ثبت نشده است.'
+      : 'No away sessions recorded in this date range yet.';
+    container.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
+    return;
+  }
+
+  for (const day of visibleDays) {
+    const wrap = document.createElement('div');
+    const isOpen = state.expandedDays.has(day.dayIndex);
+    const isSelected = state.selectedDays.has(day.dayIndex);
+    wrap.className = 'day-row-wrap' + (isOpen ? ' open' : '');
+
+    const row = document.createElement('div');
+    row.className = 'day-row' + (isSelected ? ' selected' : '');
+
+    const chkCell = document.createElement('div');
+    chkCell.className = 'check-cell';
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.className = 'day-check';
+    chk.checked = isSelected;
+    chk.title = fa ? 'انتخاب این روز برای محاسبه مجموع' : 'Select day to include in custom total';
+    chk.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (chk.checked) state.selectedDays.add(day.dayIndex);
+      else state.selectedDays.delete(day.dayIndex);
+      render();
+    });
+    chkCell.appendChild(chk);
+
+    const dateCell = document.createElement('div');
+    dateCell.className = 'date-cell';
+    const pDate = document.createElement('div');
+    pDate.className = 'date-primary';
+    pDate.textContent = state.calendar === 'jalali' ? day.jLabel : day.gLabel;
+    dateCell.appendChild(pDate);
+    if (fa) {
+      const sDate = document.createElement('div');
+      sDate.className = 'date-secondary';
+      sDate.textContent = state.calendar === 'jalali' ? day.gLabel : day.jLabel;
+      dateCell.appendChild(sDate);
+    }
+
+    const bar = document.createElement('div');
+    bar.className = 'bar-track';
+    for (const h of [6, 12, 18]) {
+      const gl = document.createElement('div');
+      gl.className = 'bar-grid-line';
+      gl.style.left = (h / 24 * 100) + '%';
+      bar.appendChild(gl);
+    }
+
+    for (const seg of day.segments) {
+      const leftPct = (seg.startSec / 86400) * 100;
+      const widthPct = Math.max(((seg.endSec - seg.startSec) / 86400) * 100, 0.35);
+
+      const segEl = document.createElement('div');
+      segEl.className = 'bar-seg';
+      segEl.style.left = leftPct + '%';
+      segEl.style.width = widthPct + '%';
+
+      const durText = formatDuration(seg.endSec - seg.startSec);
+      const tipHtml = fa
+        ? (`<b>${formatClock(seg.startSec)} تا ${formatClock(seg.endSec)}</b> — ${durText}`
+          + (seg.idleSecs > 0 ? `<br><span style="color:#ffbe5c">شامل ${formatDuration(seg.idleSecs)} زمان انتظار</span>` : ''))
+        : (`<b>${formatClock(seg.startSec)} – ${formatClock(seg.endSec)}</b> · ${durText}`
+          + (seg.idleSecs > 0 ? `<br><span style="color:#ffbe5c">Includes ${formatDuration(seg.idleSecs)} idle wait</span>` : ''));
+
+      segEl.addEventListener('mouseenter', (e) => showTooltip(e, tipHtml));
+      segEl.addEventListener('mousemove', moveTooltip);
+      segEl.addEventListener('mouseleave', hideTooltip);
+      bar.appendChild(segEl);
+
+      if (seg.idleSecs > 0 && seg.idleEndSec > seg.startSec) {
+        const idleEl = document.createElement('div');
+        idleEl.className = 'bar-seg-idle';
+        idleEl.style.left = leftPct + '%';
+        idleEl.style.width = Math.max(((seg.idleEndSec - seg.startSec) / 86400) * 100, 0.25) + '%';
+        bar.appendChild(idleEl);
+      }
+    }
+
+    const sumCell = document.createElement('div');
+    sumCell.className = 'summary-cell';
+    const sumDur = document.createElement('div');
+    sumDur.className = 'summary-dur';
+    sumDur.textContent = formatDuration(day.totalSecs);
+    const sumSpan = document.createElement('div');
+    sumSpan.className = 'summary-span';
+    sumSpan.textContent = fa
+      ? `از ${toFa(formatClock(day.firstStart))} تا ${toFa(formatClock(day.lastEnd))} • ${toFa(day.segments.length)} نوبت`
+      : `${formatClock(day.firstStart)} – ${formatClock(day.lastEnd)} • ${day.segments.length} ${day.segments.length === 1 ? 'session' : 'sessions'}`;
+    sumCell.appendChild(sumDur);
+    sumCell.appendChild(sumSpan);
+
+    const chev = document.createElement('div');
+    chev.className = 'chev';
+    chev.textContent = '▾';
+
+    row.appendChild(chkCell);
+    row.appendChild(dateCell);
+    row.appendChild(bar);
+    row.appendChild(sumCell);
+    row.appendChild(chev);
+
+    row.addEventListener('click', () => {
+      if (state.expandedDays.has(day.dayIndex)) state.expandedDays.delete(day.dayIndex);
+      else state.expandedDays.add(day.dayIndex);
+      wrap.classList.toggle('open');
+    });
+
+    const details = document.createElement('div');
+    details.className = 'details-panel';
+    const ul = document.createElement('ul');
+    ul.className = 'session-list';
+    day.segments.forEach((seg, idx) => {
+      const li = document.createElement('li');
+      li.className = 'session-item';
+      const left = document.createElement('div');
+      const timeSpan = document.createElement('div');
+      timeSpan.className = 'session-time';
+      timeSpan.textContent = `#${idx + 1}  ${formatClock(seg.startSec)} → ${formatClock(seg.endSec)}`;
+      left.appendChild(timeSpan);
+      if (seg.idleSecs > 0) {
+        const note = document.createElement('div');
+        note.className = 'session-note';
+        note.textContent = fa
+          ? `شامل ${formatDuration(seg.idleSecs)} زمان انتظار اولیه`
+          : `Includes ${formatDuration(seg.idleSecs)} initial idle wait`;
+        left.appendChild(note);
+      }
+      const right = document.createElement('div');
+      right.className = 'session-dur';
+      right.textContent = formatDuration(seg.endSec - seg.startSec);
+      li.appendChild(left);
+      li.appendChild(right);
+      ul.appendChild(li);
+    });
+    details.appendChild(ul);
+
+    wrap.appendChild(row);
+    wrap.appendChild(details);
+    container.appendChild(wrap);
+  }
+}
+
+document.getElementById('btnLang').addEventListener('click', () => {
+  state.lang = isFa() ? 'en' : 'fa';
+  state.calendar = isFa() ? 'jalali' : 'gregorian';
+  if (state.filterType === 'month') {
+    state.filterType = 'quick';
+    state.selectedMonth = null;
+  }
+  try { localStorage.setItem('offdesk_report_lang', state.lang); } catch (_) {}
+  hideTooltip();
+  applyLocaleChrome();
+  render();
+});
+
+document.querySelectorAll('#quickChips .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.filterType = 'quick';
+    state.quickRange = btn.dataset.range;
+    state.selectedDays.clear();
+    render();
+  });
+});
+
+document.getElementById('btnApplyCustom').addEventListener('click', () => {
+  const val = Math.max(1, Math.min(365, Number(document.getElementById('customDaysInput').value) || 7));
+  document.getElementById('customDaysInput').value = val;
+  state.filterType = 'quick';
+  state.quickRange = 'custom';
+  state.customDays = val;
+  state.selectedDays.clear();
+  render();
+});
+
+document.querySelectorAll('#calSwitch button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.calendar = btn.dataset.cal;
+    if (state.filterType === 'month') {
+      state.filterType = 'quick';
+      state.selectedMonth = null;
+    }
+    render();
+  });
+});
+
+document.querySelectorAll('#basisSwitch button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.basis = btn.dataset.basis;
+    render();
+  });
+});
+
+document.getElementById('chkMaster').addEventListener('change', (e) => {
+  if (e.target.checked) visibleDays.forEach(d => state.selectedDays.add(d.dayIndex));
+  else state.selectedDays.clear();
+  render();
+});
+
+document.getElementById('btnSelectAllVisible').addEventListener('click', () => {
+  visibleDays.forEach(d => state.selectedDays.add(d.dayIndex));
+  render();
+});
+
+document.getElementById('btnClearSelection').addEventListener('click', () => {
+  state.selectedDays.clear();
+  render();
+});
+
+document.getElementById('btnExpandAll').addEventListener('click', () => {
+  state.allExpanded = !state.allExpanded;
+  if (state.allExpanded) visibleDays.forEach(d => state.expandedDays.add(d.dayIndex));
+  else state.expandedDays.clear();
+  applyLocaleChrome();
+  render();
+});
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  updateThemeButtonLabel();
+  try { localStorage.setItem('offdesk_report_theme', theme); } catch (_) {}
+}
+document.getElementById('btnTheme').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+});
+
+document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+try {
+  const savedTheme = localStorage.getItem('offdesk_report_theme');
+  document.documentElement.dataset.theme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'dark';
+} catch (_) {
+  document.documentElement.dataset.theme = 'dark';
+}
+applyLocaleChrome();
+render();
+</script>
+</body>
+</html>
